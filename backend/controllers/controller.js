@@ -5,7 +5,7 @@ import { ERROR_MESSAGES, HTTP_STATUS } from "../utils/enums.js";
 
 export const shortenUrl = async (req, res, next) => {
   try {
-    console.log("shortening")
+    console.log("shortening");
     const { longUrl } = req.body;
     const createdByIp = req.ip;
     const existing = await url.findOne({ longUrl });
@@ -30,13 +30,18 @@ export const shortenUrl = async (req, res, next) => {
     });
   } catch (error) {
     console.log(error);
-    next(errorHandler(HTTP_STATUS.INTERNAL_SERVER_ERROR, ERROR_MESSAGES.SERVER_ERROR));
+    next(
+      errorHandler(
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        ERROR_MESSAGES.SERVER_ERROR
+      )
+    );
   }
 };
 
 export const clickUrl = async (req, res, next) => {
   try {
-    console.log("clicked")
+    console.log("clicked");
     const { shortId } = req.params;
     const urlDoc = await url.findOne({ shortId });
 
@@ -52,7 +57,12 @@ export const clickUrl = async (req, res, next) => {
     res.redirect(urlDoc.longUrl);
   } catch (err) {
     console.error("Redirect error:", err);
-    next(errorHandler(HTTP_STATUS.INTERNAL_SERVER_ERROR, ERROR_MESSAGES.SERVER_ERROR));
+    next(
+      errorHandler(
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        ERROR_MESSAGES.SERVER_ERROR
+      )
+    );
   }
 };
 
@@ -64,6 +74,20 @@ export const getAnalytics = async (req, res, next) => {
     return res.status(HTTP_STATUS.OK).json({ success: true, urls });
   } catch (error) {
     console.error("get Analytics:", err);
-    next(errorHandler(HTTP_STATUS.INTERNAL_SERVER_ERROR, ERROR_MESSAGES.SERVER_ERROR));
+    next(
+      errorHandler(
+        HTTP_STATUS.INTERNAL_SERVER_ERROR,
+        ERROR_MESSAGES.SERVER_ERROR
+      )
+    );
   }
+};
+
+export const healthChecker = (req, res, next) => {
+  res.status(200).json({
+    status: "ok",
+    uptime: process.uptime(),
+    timestamp: new Date(),
+    message: "Server is healthy",
+  });
 };
